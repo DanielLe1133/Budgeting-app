@@ -1,18 +1,75 @@
-## Getting Started
 
-Welcome to the VS Code Java world. Here is a guideline to help you get started to write Java code in Visual Studio Code.
+# Budgeting App
 
-## Folder Structure
+## Application Overview
 
-The workspace contains two folders by default, where:
+This application is a personal budgeting app developed
+using Java and JavaFX. It allows users to track monthly
+income and expenses, categorize transactions, and
+calculate their remaining balance.
 
-- `src`: the folder to maintain sources
-- `lib`: the folder to maintain dependencies
+## Current Features
 
-Meanwhile, the compiled output files will be generated in the `bin` folder by default.
+- Select a month and initialize a budget.
+- Add income and expense transactions.
+- Categorize transactions.
+- Calculate monthly income, expenses, and balance.
+- Clear all transactions.
+- Validate transaction inputs.
 
-> If you want to customize the folder structure, open `.vscode/settings.json` and update the related settings there.
+## Business Logic Features
 
-## Dependency Management
+- Add, update, and remove transactions.
+- Calculate daily and monthly category expenses.
+- Set category spending limits.
+- Detect negative balances and exceeded spending limits.
+- Validate dates and monetary amounts.
 
-The `JAVA PROJECTS` view allows you to manage your dependencies. More details can be found [here](https://github.com/microsoft/vscode-java-dependency#manage-dependencies).
+Some business logic features are not yet available
+through the graphical user interface.
+
+## Requirements
+
+- JDK 25
+- Compatible JavaFX SDK
+- Visual Studio Code or Eclipse
+
+## Running the Application in VS Code
+
+1. Install the Extension Pack for Java.
+2. Install or locate your JavaFX SDK.
+3. Update the JavaFX library path in
+   .vscode/settings.json.
+4. Update the JavaFX module path in
+   .vscode/launch.json.
+5. Open Run and Debug.
+6. Select Run Budgeting App and run the application.
+
+## Project Structure
+
+- Category.java: Transaction categories.
+- Trans.java: Transaction information.
+- BudgetLim.java: Category spending limits.
+- Budget.java: Budget management and calculations.
+- Dashboard.java: JavaFX user interface.
+- TestBudget.java: Business logic testing.
+
+## Current Limitations
+
+- Transactions are not permanently saved.
+- Spending limits are not integrated into the GUI.
+- Switching or restarting a month resets its budget.
+- Some validation errors are not displayed in the GUI.
+
+## Team Responsibilities
+
+Person 1:
+Budget logic, transactions, categories,
+spending limits, and calculations.
+
+Person 2:
+Dashboard and graphical user interface.
+
+## Project Status
+
+Initial prototype for peer testing.

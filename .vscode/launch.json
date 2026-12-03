@@ -1,0 +1,18 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Run Budgeting App",
+            "request": "launch",
+            "mainClass": "BudgetJavaFx.Dashboard",
+            "vmArgs": "--module-path \"C:/Program Files/Java/javafx-sdk-27.0.1/lib\" --add-modules javafx.controls"
+        },
+        {
+            "type": "java",
+            "name": "Test Budget Logic",
+            "request": "launch",
+            "mainClass": "BudgetJavaFx.TestBudget"
+        }
+    ]
+}
