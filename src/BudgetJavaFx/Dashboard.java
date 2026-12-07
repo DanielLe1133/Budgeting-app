@@ -10,47 +10,37 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 import java.time.YearMonth;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Dashboard extends Application {
-
     private Budget budget;
-
     private ComboBox<String> monthBox;
-
+    ArrayList<BudgetLim> budgetLimits = new ArrayList<>();
     private TextField tfDay;
     private TextField tfCategory;
     private TextField tfIncome;
     private TextField tfExpense;
-
     private TextArea taContents;
-
     private Label lblIncome;
     private Label lblExpenses;
     private Label lblBalance;
     private Label lblStatus;
-
     private int year = 2026;
     private int daysInMonth;
-
     @Override
     public void start(Stage primaryStage) {
-
         monthBox = new ComboBox<>();
         monthBox.getItems().addAll(
-            "January", "February", "March",
-            "April", "May", "June",
-            "July", "August", "September",
-            "October", "November", "December"
-        );
-        monthBox.getSelectionModel().selectFirst();
-
+            "January", "February", "March", "April", "May", "June",
+            "July", "August", "September","October", "November", "December");
         Button btStart = new Button("Start");
-
         HBox dateSelection = new HBox(10, new Label("Month:"), monthBox, btStart);
 
+        Button btCategory = new Button("Add Catergory");
         Button btIncome = new Button("Income");
         Button btExpense = new Button("Expense");
+        btCategory.setOnAction(event -> category());
         btIncome.setOnAction(event -> Income());
         btExpense.setOnAction(event -> Expense());
         tfDay = new TextField();
@@ -58,7 +48,7 @@ public class Dashboard extends Application {
         tfIncome = new TextField();
         tfExpense = new TextField();
 
-        HBox button = new HBox(10, btIncome, btExpense);
+        HBox button = new HBox(10, btCategory, btIncome, btExpense);
         Button btAdd = new Button("Add Transaction");
         Button btClear = new Button("Clear Transactions");
         btClear.setOnAction(event -> clearTransactions());
@@ -73,25 +63,12 @@ public class Dashboard extends Application {
         lblBalance = new Label("Balance: $0.00");
 
         HBox totals = new HBox(20, lblIncome, lblExpenses,lblBalance);
-
         lblStatus = new Label("Select a month and click Start.");
 
         btAdd.setDisable(true);
         btClear.setDisable(true);
-
         btStart.setOnAction(event -> startBudget(btAdd, btClear));
-
-        VBox root = new VBox(
-            12,
-            dateSelection,
-            lblStatus,
-            button,
-            buttons,
-            new Label("Transactions:"),
-            taContents,
-            totals
-        );
-
+        VBox root = new VBox( 12, dateSelection,lblStatus,button, buttons,new Label("Transactions:"), taContents,totals);
         root.setPadding(new Insets(18));
 
         primaryStage.setTitle("Budget Dashboard");
@@ -100,7 +77,6 @@ public class Dashboard extends Application {
     }
 
     private void startBudget(Button btAdd, Button btClear) {
-
         int month = monthBox.getSelectionModel().getSelectedIndex() + 1;
 
         YearMonth selectedMonth = YearMonth.of(year, month);
@@ -113,10 +89,7 @@ public class Dashboard extends Application {
         btAdd.setDisable(false);
         btClear.setDisable(false);
 
-        lblStatus.setText(
-            "Budget started for " + monthBox.getValue() + " " + year
-            + " (" + daysInMonth + " days)."
-        );
+        lblStatus.setText("Budget started for " + monthBox.getValue() + " (" + daysInMonth + " days)." );
     }
 
     private void addTransaction() 
@@ -157,7 +130,6 @@ public class Dashboard extends Application {
                 );
             }
             boolean isIncome = !incomeText.isEmpty();
-
             String amountText;
             if (isIncome == true) 
             {
@@ -175,7 +147,6 @@ public class Dashboard extends Application {
                     "Amount must be greater than zero."
                 );
             }
-
             Category transactionCategory = new Category(category);
             Trans transaction = new Trans(day, amount, transactionCategory, isIncome);
             budget.addTrans(transaction);
@@ -186,7 +157,6 @@ public class Dashboard extends Application {
             tfIncome.clear();
             tfExpense.clear();
             tfDay.requestFocus();
-
         } 
         catch (NumberFormatException ex) 
         {
@@ -202,7 +172,6 @@ public class Dashboard extends Application {
         {
             return;
         }
-
         StringBuilder output = new StringBuilder();
         output.append(String.format("%-5s %-16s %12s %12s%n",
             "Day", "Category", "Income", "Expense"
@@ -220,6 +189,20 @@ public class Dashboard extends Application {
                 t.getIncome(),
                 t.getExpense()
             ));
+        }
+        output.append("\nBUDGET WARNINGS:\n");
+        for (BudgetLim lim : budgetLimits) {
+            double spent = 0;
+            for (Trans t : transactions) {
+                if (t.getCategory().getName().equalsIgnoreCase( lim.getCategory().getName())) 
+                {
+                	spent += t.getExpense();
+                }
+            }
+            if (spent > lim.getLimit()) 
+            {
+                output.append(String.format("WARNING: %s is over budget by $%.2f%n",lim.getCategory().getName(),spent - lim.getLimit()));
+            }
         }
         taContents.setText(output.toString());
         lblIncome.setText(String.format("Income: $%.2f", budget.getMonIncome()));
@@ -246,15 +229,8 @@ public class Dashboard extends Application {
         TextField categoryField = new TextField();
         Button saveButton = new Button("Save");
 
-        form.getChildren().addAll(
-            new Label("Day of the Month:"),
-            dayField,
-            new Label("Category:"),
-            categoryField,
-            new Label("Amount:"),
-            amountField,
-            saveButton
-        );
+        form.getChildren().addAll(new Label("Day of the Month:"), dayField, 
+        		new Label("Category:"),categoryField,new Label("Amount:"),amountField,saveButton);
 
         saveButton.setOnAction(event -> {
             tfDay.setText(dayField.getText());
@@ -277,33 +253,55 @@ public class Dashboard extends Application {
 
         TextField dayField = new TextField();
         TextField amountField = new TextField();
-        TextField categoryField = new TextField();
+        ComboBox<String> categoryField = new ComboBox<>();
+        for (BudgetLim lim : budgetLimits) 
+        {
+            categoryField.getItems().add(lim.getCategory().getName());
+        }
         Button saveButton = new Button("Save");
 
-        form.getChildren().addAll(
-            new Label("Day of the Month:"),
-            dayField,
-            new Label("Category:"),
-            categoryField,
-            new Label("Amount:"),
-            amountField,
-            saveButton
-        );
+        form.getChildren().addAll(new Label("Day of the Month:"),dayField,new Label("Category:"),categoryField, 
+        		new Label("Amount:"),amountField, saveButton);
 
         saveButton.setOnAction(event -> {
+            if (categoryField.getValue() == null) 
+            {
+                lblStatus.setText("Please select a category.");
+                return;}
+
             tfDay.setText(dayField.getText());
-            tfCategory.setText(categoryField.getText());
+            tfCategory.setText(categoryField.getValue());
             tfExpense.setText(amountField.getText());
             tfIncome.clear();
-
             addTransaction();
-
             expenseStage.close();
         });
-
         expenseStage.setTitle("Add Expense");
         expenseStage.setScene(new Scene(form, 300, 300));
         expenseStage.show();
+    }
+    private void category()
+    {
+        Stage categoryStage = new Stage();
+        VBox form = new VBox(10);
+
+        TextField categoryField = new TextField();
+        TextField limitField = new TextField();
+        Button saveButton = new Button("Save");
+
+        form.getChildren().addAll( new Label("Category:"),categoryField,new Label("Category Limit:"),
+        		limitField,saveButton);
+        saveButton.setOnAction(event -> {
+            String categoryName = categoryField.getText();
+            double limit = Double.parseDouble(limitField.getText());
+            Category category = new Category(categoryName);
+            BudgetLim budget = new BudgetLim(category, limit);
+            budgetLimits.add(budget);
+            categoryStage.close();
+        });
+        categoryStage.setTitle("Add Category");
+        categoryStage.setScene(new Scene(form, 300, 300));
+        categoryStage.show();
     }
 
     public static void main(String[] args) {
