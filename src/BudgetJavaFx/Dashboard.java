@@ -1,5 +1,4 @@
 package BudgetJavaFx;
-
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
@@ -77,6 +76,14 @@ public class Dashboard extends Application {
     }
 
     private void startBudget(Button btAdd, Button btClear) {
+
+        if (monthBox.getValue() == null) {
+    showError(
+        "No Month Selected",
+        "Please select a month before clicking Start."
+    );
+    return;
+}
         int month = monthBox.getSelectionModel().getSelectedIndex() + 1;
 
         YearMonth selectedMonth = YearMonth.of(year, month);
@@ -92,78 +99,139 @@ public class Dashboard extends Application {
         lblStatus.setText("Budget started for " + monthBox.getValue() + " (" + daysInMonth + " days)." );
     }
 
-    private void addTransaction() 
+    private boolean addTransaction() 
     {
-        try 
-        {
-            if (budget == null) 
-            {
-                lblStatus.setText("Start a budget first.");
-                return;
-            }
-            int day = Integer.parseInt(tfDay.getText().trim());
-            if (day < 1 || day > daysInMonth) 
-            {
-                throw new IllegalArgumentException(
-                    "Enter a valid day for the selected month."
-                );
-            }
-            String category = tfCategory.getText().trim();
-            if (category.isEmpty()) 
-            {
-                throw new IllegalArgumentException(
-                    "Enter a category"
-                );
-            }
-            String incomeText = tfIncome.getText().trim();
-            String expenseText = tfExpense.getText().trim();
-            if (incomeText.isEmpty() && expenseText.isEmpty()) 
-            {
-                throw new IllegalArgumentException(
-                    "Enter an income or expense amount."
-                );
-            }
-            if (!incomeText.isEmpty() && !expenseText.isEmpty()) 
-            {
-                throw new IllegalArgumentException(
-                    "Enter income OR expense, not both."
-                );
-            }
-            boolean isIncome = !incomeText.isEmpty();
-            String amountText;
-            if (isIncome == true) 
-            {
-                amountText = incomeText;
-            } 
-            else 
-            {
-                amountText = expenseText;
-            }
+         if (budget == null) {
+        showError(
+            "Budget Not Started",
+            "Please select a month and click Start first."
+        );
+        return false;
+    }
 
-            double amount = Double.parseDouble(amountText);
+    // Validate day format
+    int day;
 
-            if (!Double.isFinite(amount) || amount <= 0) {
-                throw new IllegalArgumentException(
-                    "Amount must be greater than zero."
-                );
-            }
-            Category transactionCategory = new Category(category);
-            Trans transaction = new Trans(day, amount, transactionCategory, isIncome);
-            budget.addTrans(transaction);
-            refreshDisplay();
-            lblStatus.setText("Added successfully.");
-            tfDay.clear();
-            tfCategory.clear();
-            tfIncome.clear();
-            tfExpense.clear();
-            tfDay.requestFocus();
-        } 
-        catch (NumberFormatException ex) 
-        {
-            lblStatus.setText(
-                "Enter a valid day and monetary amount."
-            );
-        } 
+    try {
+        day = Integer.parseInt(tfDay.getText().trim());
+    } catch (NumberFormatException ex) {
+        showError(
+            "Invalid Date Format",
+            "Please enter a whole number for the day, such as 15."
+        );
+        return false;
+    }
+
+    // Validate day range
+    if (day < 1 || day > daysInMonth) {
+        showError(
+            "Invalid Date",
+            "Please enter a day between 1 and "
+            + daysInMonth + "."
+        );
+        return false;
+    }
+
+    // Validate category
+    String category = tfCategory.getText().trim();
+
+    if (category.isEmpty()) {
+        showError(
+            "Missing Category",
+            "Please enter or select a category."
+        );
+        return false;
+    }
+
+    // Validate income and expense fields
+    String incomeText = tfIncome.getText().trim();
+    String expenseText = tfExpense.getText().trim();
+
+    if (incomeText.isEmpty() && expenseText.isEmpty()) {
+        showError(
+            "Missing Amount",
+            "Please enter a transaction amount."
+        );
+        return false;
+    }
+
+    if (!incomeText.isEmpty() && !expenseText.isEmpty()) {
+        showError(
+            "Invalid Transaction",
+            "Please enter either income or expense, not both."
+        );
+        return false;
+    }
+
+    boolean isIncome = !incomeText.isEmpty();
+
+    String amountText;
+
+    if (isIncome) {
+        amountText = incomeText;
+    } else {
+        amountText = expenseText;
+    }
+
+    // Validate amount format
+    double amount;
+
+    try {
+        amount = Double.parseDouble(amountText);
+    } catch (NumberFormatException ex) {
+        showError(
+            "Invalid Amount Format",
+            "Please enter a valid monetary amount, such as 25.50."
+        );
+        return false;
+    }
+
+    // Validate amount range
+    if (!Double.isFinite(amount) || amount <= 0) {
+        showError(
+            "Invalid Amount",
+            "Amount must be a finite number greater than zero."
+        );
+        return false;
+    }
+
+    // Create and save transaction
+    try {
+        Category transactionCategory = new Category(category);
+
+        Trans transaction = new Trans(
+            day,
+            amount,
+            transactionCategory,
+            isIncome
+        );
+
+        budget.addTrans(transaction);
+
+    } catch (IllegalArgumentException ex) {
+        showError(
+            "Transaction Error",
+            ex.getMessage()
+        );
+        return false;
+    }
+
+    refreshDisplay();
+
+lblStatus.setText("Transaction added successfully.");
+
+// Check warnings after adding an expense
+if (!isIncome) {
+    checkNegativeBalance();
+    checkSpendingLimit(new Category(category));
+}
+
+tfDay.clear();
+tfCategory.clear();
+tfIncome.clear();
+tfExpense.clear();
+
+return true;
     }
 
     private void refreshDisplay() {
@@ -208,46 +276,138 @@ public class Dashboard extends Application {
         lblIncome.setText(String.format("Income: $%.2f", budget.getMonIncome()));
         lblExpenses.setText(String.format("Expenses: $%.2f",budget.getMonExpenses()));
         lblBalance.setText(String.format("Balance: $%.2f", budget.getMonBalance()));
+        if (budget.isNegativeBalance()) {
+    lblBalance.setStyle(
+        "-fx-text-fill: red; -fx-font-weight: bold;"
+    );
+} else {
+    lblBalance.setStyle(
+        "-fx-text-fill: green; -fx-font-weight: bold;"
+    );
+}
     }
 
     private void clearTransactions() {
-        if (budget == null) 
-        {
+         if (budget == null) {
+        showError(
+            "Budget Not Started",
+            "Please select a month and click Start first."
+        );
+        return;
+    }
+
+    if (budget.getTransactions().isEmpty()) {
+        showError(
+            "No Transactions",
+            "There are no transactions to clear."
+        );
+        return;
+    }
+
+    boolean confirmed = showConfirmation(
+        "Clear All Transactions?",
+        "Are you sure you want to delete all transactions? "
+        + "This action cannot be undone."
+    );
+
+    if (!confirmed) {
+        lblStatus.setText("Clear transactions cancelled.");
+        return;
+    }
+
+    budget.clearTransactions();
+
+    refreshDisplay();
+
+    lblStatus.setText("All transactions cleared.");
+}
+    private boolean showConfirmation(String title, String message) {
+    Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+
+    alert.setTitle("Confirmation");
+    alert.setHeaderText(title);
+    alert.setContentText(message);
+
+    alert.getDialogPane().setPrefWidth(500);
+    alert.getDialogPane().setMinHeight(
+        javafx.scene.layout.Region.USE_PREF_SIZE
+    );
+
+    alert.setResizable(true);
+
+    return alert.showAndWait()
+        .orElse(ButtonType.CANCEL) == ButtonType.OK;
+}
+    private void Income()
+{
+    if (budget == null) {
+        showError(
+            "Budget Not Started",
+            "Please select a month and click Start first."
+        );
+        return;
+    }
+
+    Stage incomeStage = new Stage();
+    VBox form = new VBox(10);
+
+    TextField dayField = new TextField();
+    TextField amountField = new TextField();
+
+    ComboBox<String> categoryField = new ComboBox<>();
+
+    for (BudgetLim lim : budgetLimits) {
+        categoryField.getItems().add(
+            lim.getCategory().getName()
+        );
+    }
+
+    categoryField.setPromptText("Select a category");
+
+    Button saveButton = new Button("Save");
+
+    form.getChildren().addAll(
+        new Label("Day of the Month:"), dayField,
+        new Label("Category:"), categoryField,
+        new Label("Amount:"), amountField,
+        saveButton
+    );
+
+    saveButton.setOnAction(event -> {
+
+        if (categoryField.getValue() == null) {
+            showError(
+                "Missing Category",
+                "Please select a category. "
+                + "If none are available, add a category first."
+            );
             return;
         }
-        budget.getTransactions().clear();
-        refreshDisplay();
-        lblStatus.setText("All transactions cleared.");
-    }
-    private void Income()
-    {
-        Stage incomeStage = new Stage();
-        VBox form = new VBox(10);
 
-        TextField dayField = new TextField();
-        TextField amountField = new TextField();
-        TextField categoryField = new TextField();
-        Button saveButton = new Button("Save");
+        tfDay.setText(dayField.getText());
+        tfCategory.setText(categoryField.getValue());
+        tfIncome.setText(amountField.getText());
+        tfExpense.clear();
 
-        form.getChildren().addAll(new Label("Day of the Month:"), dayField, 
-        		new Label("Category:"),categoryField,new Label("Amount:"),amountField,saveButton);
-
-        saveButton.setOnAction(event -> {
-            tfDay.setText(dayField.getText());
-            tfCategory.setText(categoryField.getText());
-            tfIncome.setText(amountField.getText());
-            tfExpense.clear();
-            addTransaction();
+        if (addTransaction()) {
             incomeStage.close();
-            });
+        }
+    });
 
-        incomeStage.setTitle("Add Income");
-        incomeStage.setScene(new Scene(form, 300, 300));
-        incomeStage.show();
-    }
+    incomeStage.setTitle("Add Income");
+    incomeStage.setScene(new Scene(form, 300, 300));
+    incomeStage.show();
+}
     
     private void Expense()
     {
+        if (budget == null) {
+        showError(
+            "Budget Not Started",
+            "Please select a month and click Start first."
+        );
+        return;
+    }
         Stage expenseStage = new Stage();
         VBox form = new VBox(10);
 
@@ -264,24 +424,38 @@ public class Dashboard extends Application {
         		new Label("Amount:"),amountField, saveButton);
 
         saveButton.setOnAction(event -> {
-            if (categoryField.getValue() == null) 
-            {
-                lblStatus.setText("Please select a category.");
-                return;}
 
-            tfDay.setText(dayField.getText());
-            tfCategory.setText(categoryField.getValue());
-            tfExpense.setText(amountField.getText());
-            tfIncome.clear();
-            addTransaction();
-            expenseStage.close();
-        });
+    if (categoryField.getValue() == null) {
+        showError(
+            "Missing Category",
+            "Please select an expense category. "
+            + "If none are available, add a category first."
+        );
+        return;
+    }
+
+    tfDay.setText(dayField.getText());
+    tfCategory.setText(categoryField.getValue());
+    tfExpense.setText(amountField.getText());
+    tfIncome.clear();
+
+    if (addTransaction()) {
+        expenseStage.close();
+    }
+});
         expenseStage.setTitle("Add Expense");
         expenseStage.setScene(new Scene(form, 300, 300));
         expenseStage.show();
     }
     private void category()
     {
+        if (budget == null) {
+        showError(
+            "Budget Not Started",
+            "Please select a month and click Start first."
+        );
+        return;
+    }
         Stage categoryStage = new Stage();
         VBox form = new VBox(10);
 
@@ -292,18 +466,161 @@ public class Dashboard extends Application {
         form.getChildren().addAll( new Label("Category:"),categoryField,new Label("Category Limit:"),
         		limitField,saveButton);
         saveButton.setOnAction(event -> {
-            String categoryName = categoryField.getText();
-            double limit = Double.parseDouble(limitField.getText());
-            Category category = new Category(categoryName);
-            BudgetLim budget = new BudgetLim(category, limit);
-            budgetLimits.add(budget);
-            categoryStage.close();
-        });
+
+    String categoryName = categoryField.getText().trim();
+    String limitText = limitField.getText().trim();
+
+    if (categoryName.isEmpty()) {
+        showError(
+            "Missing Category Name",
+            "Please enter a category name."
+        );
+        return;
+    }
+
+    for (BudgetLim lim : budgetLimits) {
+        if (lim.getCategory().getName()
+                .equalsIgnoreCase(categoryName)) {
+
+            showError(
+                "Duplicate Category",
+                "This category already exists."
+            );
+            return;
+        }
+    }
+
+    if (limitText.isEmpty()) {
+        showError(
+            "Missing Spending Limit",
+            "Please enter a spending limit."
+        );
+        return;
+    }
+
+    double limit;
+
+    try {
+        limit = Double.parseDouble(limitText);
+    } catch (NumberFormatException ex) {
+        showError(
+            "Invalid Spending Limit Format",
+            "Please enter a valid number, such as 300.00."
+        );
+        return;
+    }
+
+    if (!Double.isFinite(limit) || limit < 0) {
+        showError(
+            "Invalid Spending Limit",
+            "The spending limit must be a finite "
+            + "number greater than or equal to zero."
+        );
+        return;
+    }
+
+    try {
+        Category category = new Category(categoryName);
+        BudgetLim newLimit = new BudgetLim(category, limit);
+
+        budgetLimits.add(newLimit);
+
+    } catch (IllegalArgumentException ex) {
+        showError("Category Error", ex.getMessage());
+        return;
+    }
+
+    refreshDisplay();
+
+    lblStatus.setText("Category added successfully.");
+
+    categoryStage.close();
+});
         categoryStage.setTitle("Add Category");
         categoryStage.setScene(new Scene(form, 300, 300));
         categoryStage.show();
     }
+private void showError(String title, String message) {
+    Alert alert = new Alert(Alert.AlertType.ERROR);
 
+    alert.setTitle("Input Error");
+    alert.setHeaderText(title);
+    alert.setContentText(message);
+
+    alert.getDialogPane().setPrefWidth(500);
+    alert.getDialogPane().setMinHeight(
+        javafx.scene.layout.Region.USE_PREF_SIZE
+    );
+
+    alert.setResizable(true);
+
+    alert.showAndWait();
+}
+private void showWarning(String title, String message) {
+    Alert alert = new Alert(Alert.AlertType.WARNING);
+
+    alert.setTitle("Budget Warning");
+    alert.setHeaderText(title);
+    alert.setContentText(message);
+
+    alert.getDialogPane().setPrefWidth(500);
+    alert.getDialogPane().setMinHeight(
+        javafx.scene.layout.Region.USE_PREF_SIZE
+    );
+
+    alert.setResizable(true);
+
+    alert.showAndWait();
+}
+private void checkNegativeBalance() {
+    if (budget.isNegativeBalance()) {
+        showWarning(
+            "Negative Balance",
+            String.format(
+                "Your expenses exceed your income by $%.2f.",
+                Math.abs(budget.getMonBalance())
+            )
+        );
+    }
+}
+private void checkSpendingLimit(Category category) {
+
+    for (BudgetLim lim : budgetLimits) {
+
+        if (lim.getCategory().getName()
+                .equalsIgnoreCase(category.getName())) {
+
+            double spent = 0;
+
+            for (Trans t : budget.getTransactions()) {
+
+                if (t.getCategory().getName()
+                        .equalsIgnoreCase(category.getName())) {
+
+                    spent += t.getExpense();
+                }
+            }
+
+            if (lim.isOverBudget(spent)) {
+                showWarning(
+                    "Spending Limit Exceeded",
+                    String.format(
+                        "Category: %s%n"
+                        + "Spending Limit: $%.2f%n"
+                        + "Total Spent: $%.2f%n"
+                        + "Over Budget: $%.2f",
+                        category.getName(),
+                        lim.getLimit(),
+                        spent,
+                        spent - lim.getLimit()
+                    )
+                );
+            }
+
+            return;
+        }
+    }
+}
     public static void main(String[] args) {
         launch(args);
     }
