@@ -9,14 +9,14 @@ public class Trans {
 
     // Constructor without description
     public Trans(int day, double amount,
-                 Category category, boolean isIncome) {
+            Category category, boolean isIncome) {
         this(day, amount, "", category, isIncome);
     }
 
     // Constructor with description
     public Trans(int day, double amount,
-                 String description,
-                 Category category, boolean isIncome) {
+            String description,
+            Category category, boolean isIncome) {
 
         if (day < 1 || day > 31) {
             throw new IllegalArgumentException("Invalid day.");
@@ -54,8 +54,7 @@ public class Trans {
     public void setAmount(double amount) {
         if (!Double.isFinite(amount) || amount <= 0) {
             throw new IllegalArgumentException(
-                "Amount must be greater than zero."
-            );
+                    "Amount must be greater than zero.");
         }
 
         this.amount = amount;
@@ -72,8 +71,7 @@ public class Trans {
     public void setCategory(Category category) {
         if (category == null) {
             throw new IllegalArgumentException(
-                "Category is required."
-            );
+                    "Category is required.");
         }
 
         this.category = category;
