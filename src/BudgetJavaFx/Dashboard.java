@@ -9,7 +9,6 @@ import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
@@ -195,8 +194,7 @@ public class Dashboard extends Application {
         // Get Header
         StringBuilder output = new StringBuilder();
         output.append(String.format("%-5s %-16s %12s %12s%n",
-            "Day", "Category", "Income", "Expense"
-        ));
+            "Day", "Category", "Income", "Expense"));
         output.append(
             "--------------------------------------------------------------------------\n"
         );
@@ -243,7 +241,8 @@ public class Dashboard extends Application {
         output.append("\nBUDGET WARNINGS:\n");
         for (BudgetLim lim : budgetLimits) {
             double spent = 0;
-            for (Trans t : transactions) {
+            for (Trans t : transactions) 
+            {
                 if (t.getCategory().getName().equalsIgnoreCase( lim.getCategory().getName())) 
                 {
                 	spent += t.getExpense();
@@ -284,7 +283,7 @@ public class Dashboard extends Application {
 
         form.getChildren().addAll(new Label("Day of the Month:"), dayField, 
         		new Label("Category:"),categoryField,new Label("Amount:"),
-        		amountField,lblStatus,saveButton);
+        		amountField,saveButton);
 
         saveButton.setOnAction(event -> {
             int day;
@@ -381,7 +380,7 @@ public class Dashboard extends Application {
         Button saveButton = new Button("Save");
 
         form.getChildren().addAll(new Label("Day of the Month:"),dayField,new Label("Category:"),categoryField, 
-        		new Label("Amount:"),amountField, lblStatus, saveButton);
+        		new Label("Amount:"),amountField,saveButton);
 
         saveButton.setOnAction(event -> {
             // Check day
@@ -469,7 +468,7 @@ public class Dashboard extends Application {
         Button saveButton = new Button("Save");
 
         form.getChildren().addAll( new Label("Category:"),categoryField,new Label("Category Limit:"),
-        		limitField,lblStatus,saveButton);
+        		limitField,saveButton);
         saveButton.setOnAction(event -> {
             String categoryName = categoryField.getText().trim();
 
