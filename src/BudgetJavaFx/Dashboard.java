@@ -13,8 +13,7 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 
-
-/* Interface for managing the monthly budgets*/
+// Interface for managing the monthly budgets
 
 public class Dashboard extends Application {
 	
@@ -100,9 +99,9 @@ public class Dashboard extends Application {
         btStart.setOnAction(event -> startBudget(btClear, btCategory, btIncome, btExpense, btStart));
         
         // Assemble Layout
-        VBox root = new VBox( 12, dateSelection,lblStatus,button, buttons,
+        VBox root = new VBox( 12, dateSelection,button, buttons,
         		new Label("Transactions:"), taContents,totals,
-        		new Label("Budget Limits:"), taLimits);
+        		new Label("Budget Limits:"), taLimits,lblStatus);
         root.setPadding(new Insets(18));
 
         primaryStage.setTitle("Budget Dashboard");
@@ -205,11 +204,7 @@ public class Dashboard extends Application {
         {
             output.append(String.format(
                 "%-5d %-16s %12.2f %12.2f%n",
-                t.getDay(),
-                t.getCategory().getName(),
-                t.getIncome(),
-                t.getExpense()
-            ));
+                t.getDay(), t.getCategory().getName(),t.getIncome(),t.getExpense()));
         }
         
         // Update Labels
