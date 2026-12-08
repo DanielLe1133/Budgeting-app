@@ -1,4 +1,6 @@
 package BudgetJavaFx;
+
+import java.util.HashMap;
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
@@ -7,15 +9,15 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-
+import javafx.stage.Modality;
 import java.time.YearMonth;
-import java.util.ArrayList;
 import java.util.List;
 
 public class Dashboard extends Application {
     private Budget budget;
+    private HashMap<YearMonth, Budget> monthlyBudgets
+        = new HashMap<>();
     private ComboBox<String> monthBox;
-    ArrayList<BudgetLim> budgetLimits = new ArrayList<>();
     private TextField tfDay;
     private TextField tfCategory;
     private TextField tfIncome;
@@ -26,7 +28,6 @@ public class Dashboard extends Application {
     private Label lblBalance;
     private Label lblStatus;
     private int year = 2026;
-    private int daysInMonth;
     @Override
     public void start(Stage primaryStage) {
         monthBox = new ComboBox<>();
@@ -78,25 +79,56 @@ public class Dashboard extends Application {
     private void startBudget(Button btAdd, Button btClear) {
 
         if (monthBox.getValue() == null) {
-    showError(
-        "No Month Selected",
-        "Please select a month before clicking Start."
-    );
-    return;
-}
-        int month = monthBox.getSelectionModel().getSelectedIndex() + 1;
+        showError(
+            "No Month Selected",
+            "Please select a month before clicking Start."
+        );
+        return;
+    }
 
-        YearMonth selectedMonth = YearMonth.of(year, month);
-        daysInMonth = selectedMonth.lengthOfMonth();
+    int month = monthBox.getSelectionModel()
+        .getSelectedIndex() + 1;
 
-        budget = new Budget(month, year);
+    YearMonth selectedMonth = YearMonth.of(year, month);
 
-        refreshDisplay();
+    if (monthlyBudgets.containsKey(selectedMonth)) {
 
-        btAdd.setDisable(false);
-        btClear.setDisable(false);
+        budget = monthlyBudgets.get(selectedMonth);
 
-        lblStatus.setText("Budget started for " + monthBox.getValue() + " (" + daysInMonth + " days)." );
+        lblStatus.setText(
+            "Budget loaded for " + monthBox.getValue()
+            + " " + year + "."
+        );
+
+    } else {
+
+        Budget newBudget = new Budget(month, year);
+
+        // Copy existing category limits to the new month
+        if (budget != null) {
+            for (BudgetLim lim : budget.getLimits()) {
+
+                newBudget.setSpendingLimit(
+                    lim.getCategory(),
+                    lim.getLimit()
+                );
+            }
+        }
+
+        monthlyBudgets.put(selectedMonth, newBudget);
+
+        budget = newBudget;
+
+        lblStatus.setText(
+            "Budget started for " + monthBox.getValue()
+            + " " + year + "."
+        );
+    }
+
+    refreshDisplay();
+
+    btAdd.setDisable(false);
+    btClear.setDisable(false);
     }
 
     private boolean addTransaction() 
@@ -122,15 +154,16 @@ public class Dashboard extends Application {
         return false;
     }
 
-    // Validate day range
-    if (day < 1 || day > daysInMonth) {
-        showError(
-            "Invalid Date",
-            "Please enter a day between 1 and "
-            + daysInMonth + "."
-        );
-        return false;
-    }
+    if (day < 1 || day > budget.getDaysInMonth()) {
+
+    showError(
+        "Invalid Date",
+        "Please enter a day between 1 and "
+        + budget.getDaysInMonth() + "."
+    );
+
+    return false;
+}
 
     // Validate category
     String category = tfCategory.getText().trim();
@@ -186,16 +219,6 @@ public class Dashboard extends Application {
         return false;
     }
 
-    // Validate amount range
-    if (!Double.isFinite(amount) || amount <= 0) {
-        showError(
-            "Invalid Amount",
-            "Amount must be a finite number greater than zero."
-        );
-        return false;
-    }
-
-    // Create and save transaction
     try {
         Category transactionCategory = new Category(category);
 
@@ -259,19 +282,23 @@ return true;
             ));
         }
         output.append("\nBUDGET WARNINGS:\n");
-        for (BudgetLim lim : budgetLimits) {
-            double spent = 0;
-            for (Trans t : transactions) {
-                if (t.getCategory().getName().equalsIgnoreCase( lim.getCategory().getName())) 
-                {
-                	spent += t.getExpense();
-                }
-            }
-            if (spent > lim.getLimit()) 
-            {
-                output.append(String.format("WARNING: %s is over budget by $%.2f%n",lim.getCategory().getName(),spent - lim.getLimit()));
-            }
-        }
+
+for (BudgetLim lim : budget.getLimits()) {
+
+    Category category = lim.getCategory();
+
+    if (budget.isOverLimit(category)) {
+
+        double overBudget =
+            -budget.getRemainingLimit(category);
+
+        output.append(String.format(
+            "WARNING: %s is over budget by $%.2f%n",
+            category.getName(),
+            overBudget
+        ));
+    }
+}
         taContents.setText(output.toString());
         lblIncome.setText(String.format("Income: $%.2f", budget.getMonIncome()));
         lblExpenses.setText(String.format("Expenses: $%.2f",budget.getMonExpenses()));
@@ -349,6 +376,7 @@ return true;
     }
 
     Stage incomeStage = new Stage();
+    incomeStage.initModality(Modality.APPLICATION_MODAL);
     VBox form = new VBox(10);
 
     TextField dayField = new TextField();
@@ -356,11 +384,13 @@ return true;
 
     ComboBox<String> categoryField = new ComboBox<>();
 
-    for (BudgetLim lim : budgetLimits) {
-        categoryField.getItems().add(
-            lim.getCategory().getName()
-        );
-    }
+for (BudgetLim lim : budget.getLimits()) {
+    categoryField.getItems().add(
+        lim.getCategory().getName()
+    );
+}
+
+categoryField.setPromptText("Select a category");
 
     categoryField.setPromptText("Select a category");
 
@@ -409,6 +439,7 @@ return true;
         return;
     }
         Stage expenseStage = new Stage();
+        incomeStage.initModality(Modality.APPLICATION_MODAL);
         VBox form = new VBox(10);
 
         TextField dayField = new TextField();
@@ -449,96 +480,108 @@ return true;
     }
     private void category()
     {
-        if (budget == null) {
+         if (budget == null) {
         showError(
             "Budget Not Started",
             "Please select a month and click Start first."
         );
         return;
     }
-        Stage categoryStage = new Stage();
-        VBox form = new VBox(10);
 
-        TextField categoryField = new TextField();
-        TextField limitField = new TextField();
-        Button saveButton = new Button("Save");
+    Stage categoryStage = new Stage();
+    categoryStage.initModality(Modality.APPLICATION_MODAL);
+    VBox form = new VBox(10);
 
-        form.getChildren().addAll( new Label("Category:"),categoryField,new Label("Category Limit:"),
-        		limitField,saveButton);
-        saveButton.setOnAction(event -> {
+    TextField categoryField = new TextField();
+    TextField limitField = new TextField();
 
-    String categoryName = categoryField.getText().trim();
-    String limitText = limitField.getText().trim();
+    Button saveButton = new Button("Save");
 
-    if (categoryName.isEmpty()) {
-        showError(
-            "Missing Category Name",
-            "Please enter a category name."
-        );
-        return;
-    }
+    form.getChildren().addAll(
+        new Label("Category:"),
+        categoryField,
+        new Label("Category Limit:"),
+        limitField,
+        saveButton
+    );
 
-    for (BudgetLim lim : budgetLimits) {
-        if (lim.getCategory().getName()
-                .equalsIgnoreCase(categoryName)) {
+    saveButton.setOnAction(event -> {
 
+        String categoryName = categoryField.getText().trim();
+        String limitText = limitField.getText().trim();
+
+        // Validate category name
+        if (categoryName.isEmpty()) {
+            showError(
+                "Missing Category Name",
+                "Please enter a category name."
+            );
+            return;
+        }
+
+        Category newCategory = new Category(categoryName);
+
+        // Check duplicate using backend
+        if (budget.getSpendingLimit(newCategory) != null) {
             showError(
                 "Duplicate Category",
                 "This category already exists."
             );
             return;
         }
-    }
 
-    if (limitText.isEmpty()) {
-        showError(
-            "Missing Spending Limit",
-            "Please enter a spending limit."
-        );
-        return;
-    }
+        // Validate missing limit
+        if (limitText.isEmpty()) {
+            showError(
+                "Missing Spending Limit",
+                "Please enter a spending limit."
+            );
+            return;
+        }
 
-    double limit;
+        double limit;
 
-    try {
-        limit = Double.parseDouble(limitText);
-    } catch (NumberFormatException ex) {
-        showError(
-            "Invalid Spending Limit Format",
-            "Please enter a valid number, such as 300.00."
-        );
-        return;
-    }
+        try {
+            limit = Double.parseDouble(limitText);
 
-    if (!Double.isFinite(limit) || limit < 0) {
-        showError(
-            "Invalid Spending Limit",
-            "The spending limit must be a finite "
-            + "number greater than or equal to zero."
-        );
-        return;
-    }
+        } catch (NumberFormatException ex) {
+            showError(
+                "Invalid Spending Limit Format",
+                "Please enter a valid number, such as 300.00."
+            );
+            return;
+        }
 
-    try {
-        Category category = new Category(categoryName);
-        BudgetLim newLimit = new BudgetLim(category, limit);
+        try {
 
-        budgetLimits.add(newLimit);
+            // Save category limits through the backend
+            for (Budget monthlyBudget : monthlyBudgets.values()) {
 
-    } catch (IllegalArgumentException ex) {
-        showError("Category Error", ex.getMessage());
-        return;
-    }
+                monthlyBudget.setSpendingLimit(
+                    newCategory,
+                    limit
+                );
+            }
 
-    refreshDisplay();
+        } catch (IllegalArgumentException ex) {
 
-    lblStatus.setText("Category added successfully.");
+            showError(
+                "Invalid Spending Limit",
+                ex.getMessage()
+            );
+            return;
+        }
 
-    categoryStage.close();
-});
-        categoryStage.setTitle("Add Category");
-        categoryStage.setScene(new Scene(form, 300, 300));
-        categoryStage.show();
+        refreshDisplay();
+
+        lblStatus.setText("Category added successfully.");
+
+        categoryStage.close();
+    });
+
+    categoryStage.setTitle("Add Category");
+    categoryStage.setScene(new Scene(form, 300, 300));
+    categoryStage.show();
     }
 private void showError(String title, String message) {
     Alert alert = new Alert(Alert.AlertType.ERROR);
@@ -585,41 +628,24 @@ private void checkNegativeBalance() {
 }
 private void checkSpendingLimit(Category category) {
 
-    for (BudgetLim lim : budgetLimits) {
+    output.append("\nBUDGET WARNINGS:\n");
 
-        if (lim.getCategory().getName()
-                .equalsIgnoreCase(category.getName())) {
+for (BudgetLim lim : budget.getLimits()) {
 
-            double spent = 0;
+    Category category = lim.getCategory();
 
-            for (Trans t : budget.getTransactions()) {
+    if (budget.isOverLimit(category)) {
 
-                if (t.getCategory().getName()
-                        .equalsIgnoreCase(category.getName())) {
+        double overBudget =
+            -budget.getRemainingLimit(category);
 
-                    spent += t.getExpense();
-                }
-            }
-
-            if (lim.isOverBudget(spent)) {
-                showWarning(
-                    "Spending Limit Exceeded",
-                    String.format(
-                        "Category: %s%n"
-                        + "Spending Limit: $%.2f%n"
-                        + "Total Spent: $%.2f%n"
-                        + "Over Budget: $%.2f",
-                        category.getName(),
-                        lim.getLimit(),
-                        spent,
-                        spent - lim.getLimit()
-                    )
-                );
-            }
-
-            return;
-        }
+        output.append(String.format(
+            "WARNING: %s is over budget by $%.2f%n",
+            category.getName(),
+            overBudget
+        ));
     }
+}
 }
     public static void main(String[] args) {
         launch(args);
