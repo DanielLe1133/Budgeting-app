@@ -8,8 +8,7 @@ public class BudgetLim {
     public BudgetLim(Category category, double limit) {
         if (category == null) {
             throw new IllegalArgumentException(
-                "Category is required."
-            );
+                    "Category is required.");
         }
 
         this.category = category;
@@ -29,8 +28,7 @@ public class BudgetLim {
     public void setLimit(double limit) {
         if (!Double.isFinite(limit) || limit < 0) {
             throw new IllegalArgumentException(
-                "Spending limit must be a non-negative finite number."
-            );
+                    "Spending limit must be a non-negative finite number.");
         }
 
         this.limit = limit;

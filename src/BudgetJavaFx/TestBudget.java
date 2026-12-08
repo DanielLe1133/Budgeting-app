@@ -26,47 +26,38 @@ public class TestBudget {
         System.out.println("Days: " + budget.getDaysInMonth());
 
         System.out.println(
-            "Income: $" + budget.getMonIncome()
-        );
+                "Income: $" + budget.getMonIncome());
 
         System.out.println(
-            "Expenses: $" + budget.getMonExpenses()
-        );
+                "Expenses: $" + budget.getMonExpenses());
 
         System.out.println(
-            "Balance: $" + budget.getMonBalance()
-        );
+                "Balance: $" + budget.getMonBalance());
 
         System.out.println(
-            "Negative balance: " + budget.isNegativeBalance()
-        );
+                "Negative balance: " + budget.isNegativeBalance());
 
         System.out.println("\n=== CATEGORY TOTALS ===");
 
         System.out.println(
-            "Food expenses: $" + budget.getCatTotal(food)
-        );
+                "Food expenses: $" + budget.getCatTotal(food));
 
         System.out.println(
-            "Rent expenses: $" + budget.getCatTotal(rent)
-        );
+                "Rent expenses: $" + budget.getCatTotal(rent));
 
         System.out.println(
-            "Day 5 Food expenses: $" + budget.getDayTotal(5, food)
-        );
+                "Day 5 Food expenses: $" + budget.getDayTotal(5, food));
 
         System.out.println("\n=== SPENDING LIMITS ===");
 
         budget.setSpendingLimit(food, 200);
 
         System.out.println(
-            "Remaining Food budget: $" +
-            budget.getRemainingLimit(food)
-        );
+                "Remaining Food budget: $" +
+                        budget.getRemainingLimit(food));
 
         System.out.println(
-            "Over Food budget: " + budget.isOverLimit(food)
-        );
+                "Over Food budget: " + budget.isOverLimit(food));
 
         Trans t5 = new Trans(15, 100, food, false);
 
@@ -75,21 +66,16 @@ public class TestBudget {
         System.out.println("\n=== AFTER NEW EXPENSE ===");
 
         System.out.println(
-            "Food expenses: $" + budget.getCatTotal(food)
-        );
+                "Food expenses: $" + budget.getCatTotal(food));
 
         System.out.println(
-            "Remaining Food budget: $" +
-            budget.getRemainingLimit(food)
-        );
+                "Remaining Food budget: $" +
+                        budget.getRemainingLimit(food));
 
         System.out.println(
-            "Over Food budget: " + budget.isOverLimit(food)
-        );
+                "Over Food budget: " + budget.isOverLimit(food));
 
         System.out.println(
-            "New balance: $" + budget.getMonBalance()
-        );
+                "New balance: $" + budget.getMonBalance());
     }
 }
-
