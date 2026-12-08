@@ -1,10 +1,11 @@
 package BudgetJavaFx;
 
 import javafx.application.Application;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Alert.AlertType;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
@@ -116,7 +117,12 @@ public class Dashboard extends Application {
     {
     	// Check if Month is selected
         if (monthBox.getValue() == null) {
-        	throw new IllegalArgumentException("No Month Selected");
+            Alert alert = new Alert(AlertType.ERROR);
+            alert.setTitle("Error");
+            alert.setHeaderText("Invalid Input");
+            alert.setContentText("No Month Selected");
+            alert.showAndWait();
+            return;
         }
     	
         // Get Month Length from Selection and refresh display
@@ -278,7 +284,7 @@ public class Dashboard extends Application {
 
         form.getChildren().addAll(new Label("Day of the Month:"), dayField, 
         		new Label("Category:"),categoryField,new Label("Amount:"),
-        		amountField,saveButton);
+        		amountField,lblStatus,saveButton);
 
         saveButton.setOnAction(event -> {
             int day;
@@ -289,18 +295,30 @@ public class Dashboard extends Application {
             } 
             catch (NumberFormatException ex) 
             {
-                lblStatus.setText("Enter a valid day.");
+                Alert alert = new Alert(AlertType.ERROR);
+                alert.setTitle("Error");
+                alert.setHeaderText("Invalid Input");
+                alert.setContentText("Enter a valid day.");
+                alert.showAndWait();
                 return;
             }
             if (day < 1 || day > daysInMonth) {
-                lblStatus.setText("Day must be between 1 and " + daysInMonth);
+                Alert alert = new Alert(AlertType.ERROR);
+                alert.setTitle("Error");
+                alert.setHeaderText("Invalid Input");
+                alert.setContentText("Day must be between 1 and " + daysInMonth);
+                alert.showAndWait();
                 return;
             }
 
             // Check category
             if (categoryField.getText().trim().isEmpty()) 
             {
-                lblStatus.setText("Enter a category.");
+                Alert alert = new Alert(AlertType.ERROR);
+                alert.setTitle("Error");
+                alert.setHeaderText("Invalid Input");
+                alert.setContentText("Enter a category.");
+                alert.showAndWait();
                 return;
             }
 
@@ -312,13 +330,21 @@ public class Dashboard extends Application {
             } 
             catch (NumberFormatException ex) 
             {
-                lblStatus.setText("Enter a valid amount.");
+                Alert alert = new Alert(AlertType.ERROR);
+                alert.setTitle("Error");
+                alert.setHeaderText("Invalid Input");
+                alert.setContentText("Enter a valid amount.");
+                alert.showAndWait();
                 return;
             }
 
             if (!Double.isFinite(amount) || amount <= 0) 
             {
-                lblStatus.setText("Amount must be greater than zero.");
+                Alert alert = new Alert(AlertType.ERROR);
+                alert.setTitle("Error");
+                alert.setHeaderText("Invalid Input");
+                alert.setContentText("Amount must be greater than zero.");
+                alert.showAndWait();
                 return;
             }
 
@@ -355,7 +381,7 @@ public class Dashboard extends Application {
         Button saveButton = new Button("Save");
 
         form.getChildren().addAll(new Label("Day of the Month:"),dayField,new Label("Category:"),categoryField, 
-        		new Label("Amount:"),amountField, saveButton);
+        		new Label("Amount:"),amountField, lblStatus, saveButton);
 
         saveButton.setOnAction(event -> {
             // Check day
@@ -366,18 +392,30 @@ public class Dashboard extends Application {
             } 
             catch (NumberFormatException ex) 
             {
-                lblStatus.setText("Enter a valid day.");
+                Alert alert = new Alert(AlertType.ERROR);
+                alert.setTitle("Error");
+                alert.setHeaderText("Invalid Input");
+                alert.setContentText("Enter a valid day.");
+                alert.showAndWait();
                 return;
             }
             if (day < 1 || day > daysInMonth) 
             {
-                lblStatus.setText("Day must be between 1 and " + daysInMonth);
+                Alert alert = new Alert(AlertType.ERROR);
+                alert.setTitle("Error");
+                alert.setHeaderText("Invalid Input");
+                alert.setContentText("Day must be between 1 and " + daysInMonth);
+                alert.showAndWait();
                 return;
             }
 
             // Check category
             if (categoryField.getValue() == null) {
-                lblStatus.setText("Please select a category.");
+                Alert alert = new Alert(AlertType.ERROR);
+                alert.setTitle("Error");
+                alert.setHeaderText("Invalid Input");
+                alert.setContentText("Please select a category.");
+                alert.showAndWait();
                 return;
             }
 
@@ -389,12 +427,20 @@ public class Dashboard extends Application {
             } 
             catch (NumberFormatException ex) 
             {
-                lblStatus.setText("Enter a valid amount.");
+                Alert alert = new Alert(AlertType.ERROR);
+                alert.setTitle("Error");
+                alert.setHeaderText("Invalid Input");
+                alert.setContentText("Enter a valid amount.");
+                alert.showAndWait();
                 return;
             }
             if (!Double.isFinite(amount) || amount <= 0) 
             {
-                lblStatus.setText("Amount must be greater than zero.");
+                Alert alert = new Alert(AlertType.ERROR);
+                alert.setTitle("Error");
+                alert.setHeaderText("Invalid Input");
+                alert.setContentText("Amount must be greater than zero.");
+                alert.showAndWait();
                 return;
             }
 
@@ -423,14 +469,18 @@ public class Dashboard extends Application {
         Button saveButton = new Button("Save");
 
         form.getChildren().addAll( new Label("Category:"),categoryField,new Label("Category Limit:"),
-        		limitField,saveButton);
+        		limitField,lblStatus,saveButton);
         saveButton.setOnAction(event -> {
             String categoryName = categoryField.getText().trim();
 
             // Check Name
             if (categoryName.isEmpty()) 
             {
-                lblStatus.setText("Enter a category name.");
+                Alert alert = new Alert(AlertType.ERROR);
+                alert.setTitle("Error");
+                alert.setHeaderText("Invalid Input");
+                alert.setContentText("Enter a category name.");
+                alert.showAndWait();
                 return;
             }
 
@@ -442,13 +492,21 @@ public class Dashboard extends Application {
             } 
             catch (NumberFormatException ex) 
             {
-                lblStatus.setText("Enter a valid limit.");
+                Alert alert = new Alert(AlertType.ERROR);
+                alert.setTitle("Error");
+                alert.setHeaderText("Invalid Input");
+                alert.setContentText("Enter a valid limit.");
+                alert.showAndWait();
                 return;
             }
 
             if (!Double.isFinite(limit) || limit < 0) 
             {
-                lblStatus.setText("Limit cannot be negative.");
+                Alert alert = new Alert(AlertType.ERROR);
+                alert.setTitle("Error");
+                alert.setHeaderText("Invalid Input");
+                alert.setContentText("Limit cannot be negative.");
+                alert.showAndWait();
                 return;
             }
             Category category = new Category(categoryName);
