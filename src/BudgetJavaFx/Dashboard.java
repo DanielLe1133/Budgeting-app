@@ -12,6 +12,7 @@ import javafx.stage.Modality;
 import java.time.YearMonth;
 import java.util.List;
 
+<<<<<<< Updated upstream
 /**
  * JavaFX interface for managing monthly budgets, transactions, and spending
  * limits.
@@ -24,12 +25,26 @@ public class Dashboard extends Application {
     // Retains monthly budgets in memory while the application is running.
     private HashMap<YearMonth, Budget> monthlyBudgets = new HashMap<>();
     // Main dashboard controls.
+=======
+/* Interface for managing the monthly budgets*/
+
+public class Dashboard extends Application {
+
+    // Create budget
+    private Budget budget;
+
+    // Make List of Limits
+    ArrayList<BudgetLim> budgetLimits = new ArrayList<>();
+
+    // Main Dashboard Controls
+>>>>>>> Stashed changes
     private ComboBox<String> monthBox;
     private TextArea taContents;
     private Label lblIncome;
     private Label lblExpenses;
     private Label lblBalance;
     private Label lblStatus;
+<<<<<<< Updated upstream
     // Fixed budget year for the current version.
     private int year = 2026;
 
@@ -41,6 +56,18 @@ public class Dashboard extends Application {
     @Override
     public void start(Stage primaryStage) {
         // Month selection and Start button.
+=======
+
+    // Calendar declarations
+    private int year = 2026;
+    private int daysInMonth;
+
+    /* Start for Primary user interface */
+    @Override
+    public void start(Stage primaryStage) {
+
+        // Month Sections
+>>>>>>> Stashed changes
         monthBox = new ComboBox<>();
         monthBox.getItems().addAll(
                 "January", "February", "March", "April", "May", "June",
@@ -48,7 +75,11 @@ public class Dashboard extends Application {
         Button btStart = new Button("Start");
         HBox dateSelection = new HBox(10, new Label("Month:"), monthBox, btStart);
 
+<<<<<<< Updated upstream
         // Transaction and category controls.
+=======
+        // Transaction and Category Controls
+>>>>>>> Stashed changes
         Button btCategory = new Button("Add Category");
         Button btIncome = new Button("Income");
         Button btExpense = new Button("Expense");
@@ -60,11 +91,26 @@ public class Dashboard extends Application {
                 event -> openTransactionWindow(false));
 
         HBox button = new HBox(10, btCategory, btIncome, btExpense);
+<<<<<<< Updated upstream
+=======
+
+        // Clear Budget
+>>>>>>> Stashed changes
         Button btClear = new Button("Clear Transactions");
         btClear.setOnAction(event -> clearTransactions());
         HBox buttons = new HBox(10, btClear);
 
+<<<<<<< Updated upstream
         // Read-only transaction display and monthly totals.
+=======
+        // Make TextFeilds
+        tfDay = new TextField();
+        tfCategory = new TextField();
+        tfIncome = new TextField();
+        tfExpense = new TextField();
+
+        // Create REad Only Text Areas for Transations
+>>>>>>> Stashed changes
         taContents = new TextArea();
         taContents.setEditable(false);
         taContents.setPrefRowCount(12);
@@ -73,15 +119,37 @@ public class Dashboard extends Application {
         lblExpenses = new Label("Expenses: $0.00");
         lblBalance = new Label("Balance: $0.00");
 
+<<<<<<< Updated upstream
+=======
+        // Create Read only Text area for Limits
+        taLimits = new TextArea();
+        taLimits.setEditable(false);
+        taLimits.setPrefRowCount(5);
+        taLimits.setStyle("-fx-font-family: 'Consolas', monospace;");
+
+        // Display totals
+>>>>>>> Stashed changes
         HBox totals = new HBox(20, lblIncome, lblExpenses, lblBalance);
         lblStatus = new Label("Select a month and click Start.");
 
         // Clearing transactions is unavailable until a budget is loaded.
         btClear.setDisable(true);
+<<<<<<< Updated upstream
         btStart.setOnAction(event -> startBudget(btClear));
         // Assemble the main layout.
         VBox root = new VBox(12, dateSelection, lblStatus, button, buttons, new Label("Transactions:"), taContents,
                 totals);
+=======
+        btCategory.setDisable(true);
+        btIncome.setDisable(true);
+        btExpense.setDisable(true);
+        btStart.setOnAction(event -> startBudget(btClear, btCategory, btIncome, btExpense, btStart));
+
+        // Assemble Layout
+        VBox root = new VBox(12, dateSelection, lblStatus, button, buttons,
+                new Label("Transactions:"), taContents, totals,
+                new Label("Budget Limits:"), taLimits);
+>>>>>>> Stashed changes
         root.setPadding(new Insets(18));
 
         primaryStage.setTitle("Budget Dashboard");
@@ -89,6 +157,7 @@ public class Dashboard extends Application {
         primaryStage.show();
     }
 
+<<<<<<< Updated upstream
     /**
      * Loads an existing monthly budget or creates one for the selected month.
      *
@@ -106,11 +175,24 @@ public class Dashboard extends Application {
         int month = monthBox.getSelectionModel()
                 .getSelectedIndex() + 1;
 
+=======
+    // Action after picking month
+    private void startBudget(Button btClear, Button btCategory,
+            Button btIncome, Button btExpense, Button btStart) {
+        // Check if Month is selected
+        if (monthBox.getValue() == null) {
+            throw new IllegalArgumentException("No Month Selected");
+        }
+
+        // Get Month Length from Selection and refresh display
+        int month = monthBox.getSelectionModel().getSelectedIndex() + 1;
+>>>>>>> Stashed changes
         YearMonth selectedMonth = YearMonth.of(year, month);
 
         // Reuse the saved Budget object instead of resetting its transactions.
         if (monthlyBudgets.containsKey(selectedMonth)) {
 
+<<<<<<< Updated upstream
             budget = monthlyBudgets.get(selectedMonth);
 
             lblStatus.setText(
@@ -139,6 +221,25 @@ public class Dashboard extends Application {
             lblStatus.setText(
                     "Budget started for " + monthBox.getValue()
                             + " " + year + ".");
+=======
+        // Update Status
+        lblStatus.setText("Budget started for " + monthBox.getValue() + " (" + daysInMonth + " days).");
+    }
+
+    // Add Transation to Display
+    private void addTransaction() {
+        // Get Feilds
+        int day = Integer.parseInt(tfDay.getText().trim());
+        String category = tfCategory.getText().trim();
+        boolean isIncome = !tfIncome.getText().isEmpty();
+        String amountText;
+
+        // Get correct Feilds
+        if (isIncome) {
+            amountText = tfIncome.getText();
+        } else {
+            amountText = tfExpense.getText();
+>>>>>>> Stashed changes
         }
 
         // Update the active month before refreshing the dashboard.
@@ -261,6 +362,10 @@ public class Dashboard extends Application {
      */
     private void refreshDisplay() {
 
+<<<<<<< Updated upstream
+=======
+        // Check if Budget is null
+>>>>>>> Stashed changes
         if (budget == null) {
             return;
         }
@@ -273,6 +378,11 @@ public class Dashboard extends Application {
                 "Day", "Category", "Income", "Expense"));
         output.append(
                 "--------------------------------------------------------------------------\n");
+<<<<<<< Updated upstream
+=======
+
+        // Add Transations to list
+>>>>>>> Stashed changes
         List<Trans> transactions = budget.getTransactions();
         for (Trans t : transactions) {
             output.append(String.format(
@@ -282,6 +392,7 @@ public class Dashboard extends Application {
                     t.getIncome(),
                     t.getExpense()));
         }
+<<<<<<< Updated upstream
         // Retrieve category spending and remaining limits from the backend.
         output.append("\nSPENDING LIMITS:\n");
 
@@ -315,10 +426,15 @@ public class Dashboard extends Application {
             output.append("\n");
         }
         // Update the display and monthly totals.
+=======
+
+        // Update Labels
+>>>>>>> Stashed changes
         taContents.setText(output.toString());
         lblIncome.setText(String.format("Income: $%.2f", budget.getMonIncome()));
         lblExpenses.setText(String.format("Expenses: $%.2f", budget.getMonExpenses()));
         lblBalance.setText(String.format("Balance: $%.2f", budget.getMonBalance()));
+<<<<<<< Updated upstream
         // Use red for a negative balance and green otherwise.
         if (budget.isNegativeBalance()) {
             lblBalance.setStyle(
@@ -327,6 +443,42 @@ public class Dashboard extends Application {
             lblBalance.setStyle(
                     "-fx-text-fill: green; -fx-font-weight: bold;");
         }
+=======
+    }
+
+    // Refresh Limits Display
+    private void refreshLimits(TextArea taLimits) {
+
+        StringBuilder output = new StringBuilder();
+        // Output spent of limits
+        for (BudgetLim lim : budgetLimits) {
+            double spent = 0;
+            for (Trans t : budget.getTransactions()) {
+                if (t.getCategory().getName().equalsIgnoreCase(lim.getCategory().getName())) {
+                    spent += t.getExpense();
+                }
+            }
+            output.append(String.format("%-20s $%.2f spent out of $%.2f limit%n",
+                    lim.getCategory().getName(), spent, lim.getLimit()));
+        }
+        // Get Warnings if over Budget
+        List<Trans> transactions = budget.getTransactions();
+        output.append("\nBUDGET WARNINGS:\n");
+        for (BudgetLim lim : budgetLimits) {
+            double spent = 0;
+            for (Trans t : transactions) {
+                if (t.getCategory().getName().equalsIgnoreCase(lim.getCategory().getName())) {
+                    spent += t.getExpense();
+                }
+            }
+            if (spent > lim.getLimit()) {
+                output.append(String.format("WARNING: %s is over budget by $%.2f%n", lim.getCategory().getName(),
+                        spent - lim.getLimit()));
+            }
+        }
+
+        taLimits.setText(output.toString());
+>>>>>>> Stashed changes
     }
 
     /**
@@ -334,6 +486,7 @@ public class Dashboard extends Application {
      * Category limits and other monthly budgets are retained.
      */
     private void clearTransactions() {
+<<<<<<< Updated upstream
         if (!validateActiveBudget()) {
             return;
         }
@@ -343,6 +496,93 @@ public class Dashboard extends Application {
                     "No Transactions",
                     "There are no transactions to clear.");
             return;
+=======
+        if (budget == null) {
+            return;
+        }
+        budget.getTransactions().clear();
+        budgetLimits.clear();
+        refreshDisplay();
+        refreshLimits(taLimits);
+        lblStatus.setText("All transactions and Categories cleared.");
+    }
+
+    // Add Income Window
+    private void Income() {
+        Stage incomeStage = new Stage();
+        VBox form = new VBox(10);
+
+        TextField dayField = new TextField();
+        TextField amountField = new TextField();
+        TextField categoryField = new TextField();
+        Button saveButton = new Button("Save");
+
+        form.getChildren().addAll(new Label("Day of the Month:"), dayField,
+                new Label("Category:"), categoryField, new Label("Amount:"),
+                amountField, saveButton);
+
+        saveButton.setOnAction(event -> {
+            int day;
+            // Check Day for Valid
+            try {
+                day = Integer.parseInt(dayField.getText().trim());
+            } catch (NumberFormatException ex) {
+                lblStatus.setText("Enter a valid day.");
+                return;
+            }
+            if (day < 1 || day > daysInMonth) {
+                lblStatus.setText("Day must be between 1 and " + daysInMonth);
+                return;
+            }
+
+            // Check category
+            if (categoryField.getText().trim().isEmpty()) {
+                lblStatus.setText("Enter a category.");
+                return;
+            }
+
+            // Check amount
+            double amount;
+            try {
+                amount = Double.parseDouble(amountField.getText().trim());
+            } catch (NumberFormatException ex) {
+                lblStatus.setText("Enter a valid amount.");
+                return;
+            }
+
+            if (!Double.isFinite(amount) || amount <= 0) {
+                lblStatus.setText("Amount must be greater than zero.");
+                return;
+            }
+
+            // Send transaction if all checks pass
+            tfDay.setText(dayField.getText());
+            tfCategory.setText(categoryField.getText());
+            tfIncome.setText(amountField.getText());
+            tfExpense.clear();
+
+            addTransaction();
+            incomeStage.close();
+        });
+
+        incomeStage.setTitle("Add Income");
+        incomeStage.setScene(new Scene(form, 300, 300));
+        incomeStage.show();
+    }
+
+    // Add Expense Window
+    private void Expense() {
+        Stage expenseStage = new Stage();
+        VBox form = new VBox(10);
+
+        TextField dayField = new TextField();
+        TextField amountField = new TextField();
+        ComboBox<String> categoryField = new ComboBox<>();
+
+        // Create Drop down for Categories
+        for (BudgetLim lim : budgetLimits) {
+            categoryField.getItems().add(lim.getCategory().getName());
+>>>>>>> Stashed changes
         }
 
         // Require confirmation before deleting transactions.
@@ -430,6 +670,7 @@ public class Dashboard extends Application {
 
         Button saveButton = new Button("Save");
 
+<<<<<<< Updated upstream
         form.getChildren().addAll(
                 new Label("Day of the Month:"),
                 dayField,
@@ -440,6 +681,24 @@ public class Dashboard extends Application {
                 saveButton);
 
         saveButton.setOnAction(event -> {
+=======
+        form.getChildren().addAll(new Label("Day of the Month:"), dayField, new Label("Category:"), categoryField,
+                new Label("Amount:"), amountField, saveButton);
+
+        saveButton.setOnAction(event -> {
+            // Check day
+            int day;
+            try {
+                day = Integer.parseInt(dayField.getText().trim());
+            } catch (NumberFormatException ex) {
+                lblStatus.setText("Enter a valid day.");
+                return;
+            }
+            if (day < 1 || day > daysInMonth) {
+                lblStatus.setText("Day must be between 1 and " + daysInMonth);
+                return;
+            }
+>>>>>>> Stashed changes
 
             // Pass form data directly to the transaction handler.
             boolean success = addTransaction(
@@ -448,11 +707,45 @@ public class Dashboard extends Application {
                     amountField.getText(),
                     isIncome);
 
+<<<<<<< Updated upstream
             // Keep the form open when validation fails.
             if (success) {
                 transactionStage.close();
             }
         });
+=======
+            // Check amount
+            double amount;
+            try {
+                amount = Double.parseDouble(amountField.getText().trim());
+            } catch (NumberFormatException ex) {
+                lblStatus.setText("Enter a valid amount.");
+                return;
+            }
+            if (!Double.isFinite(amount) || amount <= 0) {
+                lblStatus.setText("Amount must be greater than zero.");
+                return;
+            }
+
+            // Send Transation if all checks pass
+            tfDay.setText(dayField.getText());
+            tfCategory.setText(categoryField.getValue());
+            tfExpense.setText(amountField.getText());
+            tfIncome.clear();
+
+            addTransaction();
+            expenseStage.close();
+        });
+        expenseStage.setTitle("Add Expense");
+        expenseStage.setScene(new Scene(form, 300, 300));
+        expenseStage.show();
+    }
+
+    // Add Category Window
+    private void category() {
+        Stage categoryStage = new Stage();
+        VBox form = new VBox(10);
+>>>>>>> Stashed changes
 
         transactionStage.setTitle(
                 "Add " + transactionType);
@@ -485,6 +778,7 @@ public class Dashboard extends Application {
 
         Button saveButton = new Button("Save");
 
+<<<<<<< Updated upstream
         form.getChildren().addAll(
                 new Label("Category:"),
                 categoryField,
@@ -492,11 +786,16 @@ public class Dashboard extends Application {
                 limitField,
                 saveButton);
 
+=======
+        form.getChildren().addAll(new Label("Category:"), categoryField, new Label("Category Limit:"),
+                limitField, saveButton);
+>>>>>>> Stashed changes
         saveButton.setOnAction(event -> {
 
             String categoryName = categoryField.getText().trim();
             String limitText = limitField.getText().trim();
 
+<<<<<<< Updated upstream
             // Validate the category name.
             if (categoryName.isEmpty()) {
                 showError(
@@ -520,10 +819,16 @@ public class Dashboard extends Application {
                 showError(
                         "Missing Spending Limit",
                         "Please enter a spending limit.");
+=======
+            // Check Name
+            if (categoryName.isEmpty()) {
+                lblStatus.setText("Enter a category name.");
+>>>>>>> Stashed changes
                 return;
             }
 
             double limit;
+<<<<<<< Updated upstream
 
             try {
                 // Parse the limit before passing it to the backend.
@@ -551,6 +856,17 @@ public class Dashboard extends Application {
                 showError(
                         "Invalid Spending Limit",
                         ex.getMessage());
+=======
+            try {
+                limit = Double.parseDouble(limitField.getText().trim());
+            } catch (NumberFormatException ex) {
+                lblStatus.setText("Enter a valid limit.");
+                return;
+            }
+
+            if (!Double.isFinite(limit) || limit < 0) {
+                lblStatus.setText("Limit cannot be negative.");
+>>>>>>> Stashed changes
                 return;
             }
 
