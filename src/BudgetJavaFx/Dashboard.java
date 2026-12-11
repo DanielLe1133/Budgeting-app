@@ -57,8 +57,8 @@ public class Dashboard extends Application {
         Button btIncome = new Button("Income");
         Button btExpense = new Button("Expense");
         btCategory.setOnAction(event -> category());
-        btIncome.setOnAction(event -> Income());
-        btExpense.setOnAction(event -> Expense());
+        btIncome.setOnAction(event -> income());
+        btExpense.setOnAction(event -> expense());
         HBox button = new HBox(10, btCategory, btIncome, btExpense);
         
         // Clear Budget
@@ -115,11 +115,7 @@ public class Dashboard extends Application {
     {
     	// Check if Month is selected
         if (monthBox.getValue() == null) {
-            Alert alert = new Alert(AlertType.ERROR);
-            alert.setTitle("Error");
-            alert.setHeaderText("Invalid Input");
-            alert.setContentText("No Month Selected");
-            alert.showAndWait();
+            warning("No Month Selected.");
             return;
         }
     	
@@ -266,7 +262,7 @@ public class Dashboard extends Application {
     }
     
     // Add Income Window
-    private void Income()
+    private void income()
     {
         Stage incomeStage = new Stage();
         VBox form = new VBox(10);
@@ -289,30 +285,18 @@ public class Dashboard extends Application {
             } 
             catch (NumberFormatException ex) 
             {
-                Alert alert = new Alert(AlertType.ERROR);
-                alert.setTitle("Error");
-                alert.setHeaderText("Invalid Input");
-                alert.setContentText("Enter a valid day.");
-                alert.showAndWait();
+                warning("Enter a valid day.");
                 return;
             }
             if (day < 1 || day > daysInMonth) {
-                Alert alert = new Alert(AlertType.ERROR);
-                alert.setTitle("Error");
-                alert.setHeaderText("Invalid Input");
-                alert.setContentText("Day must be between 1 and " + daysInMonth);
-                alert.showAndWait();
+                warning("Day must be between 1 and " + daysInMonth);
                 return;
             }
 
             // Check category
             if (categoryField.getText().trim().isEmpty()) 
             {
-                Alert alert = new Alert(AlertType.ERROR);
-                alert.setTitle("Error");
-                alert.setHeaderText("Invalid Input");
-                alert.setContentText("Enter a category.");
-                alert.showAndWait();
+                warning("Enter a category.");
                 return;
             }
 
@@ -324,21 +308,13 @@ public class Dashboard extends Application {
             } 
             catch (NumberFormatException ex) 
             {
-                Alert alert = new Alert(AlertType.ERROR);
-                alert.setTitle("Error");
-                alert.setHeaderText("Invalid Input");
-                alert.setContentText("Enter a valid amount.");
-                alert.showAndWait();
+                warning("Enter a valid amount.");
                 return;
             }
 
             if (!Double.isFinite(amount) || amount <= 0) 
             {
-                Alert alert = new Alert(AlertType.ERROR);
-                alert.setTitle("Error");
-                alert.setHeaderText("Invalid Input");
-                alert.setContentText("Amount must be greater than zero.");
-                alert.showAndWait();
+                warning("Amount must be greater than zero.");
                 return;
             }
 
@@ -358,7 +334,7 @@ public class Dashboard extends Application {
     }
     
     // Add Expense Window
-    private void Expense()
+    private void expense()
     {
         Stage expenseStage = new Stage();
         VBox form = new VBox(10);
@@ -386,30 +362,18 @@ public class Dashboard extends Application {
             } 
             catch (NumberFormatException ex) 
             {
-                Alert alert = new Alert(AlertType.ERROR);
-                alert.setTitle("Error");
-                alert.setHeaderText("Invalid Input");
-                alert.setContentText("Enter a valid day.");
-                alert.showAndWait();
+                warning("Enter a valid day.");
                 return;
             }
             if (day < 1 || day > daysInMonth) 
             {
-                Alert alert = new Alert(AlertType.ERROR);
-                alert.setTitle("Error");
-                alert.setHeaderText("Invalid Input");
-                alert.setContentText("Day must be between 1 and " + daysInMonth);
-                alert.showAndWait();
+                warning("Day must be between 1 and " + daysInMonth);
                 return;
             }
 
             // Check category
             if (categoryField.getValue() == null) {
-                Alert alert = new Alert(AlertType.ERROR);
-                alert.setTitle("Error");
-                alert.setHeaderText("Invalid Input");
-                alert.setContentText("Please select a category.");
-                alert.showAndWait();
+                warning("Please select a category.");
                 return;
             }
 
@@ -421,20 +385,12 @@ public class Dashboard extends Application {
             } 
             catch (NumberFormatException ex) 
             {
-                Alert alert = new Alert(AlertType.ERROR);
-                alert.setTitle("Error");
-                alert.setHeaderText("Invalid Input");
-                alert.setContentText("Enter a valid amount.");
-                alert.showAndWait();
+                warning("Enter a valid amount.");
                 return;
             }
             if (!Double.isFinite(amount) || amount <= 0) 
             {
-                Alert alert = new Alert(AlertType.ERROR);
-                alert.setTitle("Error");
-                alert.setHeaderText("Invalid Input");
-                alert.setContentText("Amount must be greater than zero.");
-                alert.showAndWait();
+                warning("Amount must be greater than zero.");
                 return;
             }
 
@@ -470,11 +426,7 @@ public class Dashboard extends Application {
             // Check Name
             if (categoryName.isEmpty()) 
             {
-                Alert alert = new Alert(AlertType.ERROR);
-                alert.setTitle("Error");
-                alert.setHeaderText("Invalid Input");
-                alert.setContentText("Enter a category name.");
-                alert.showAndWait();
+                warning("Enter a category name.");
                 return;
             }
 
@@ -486,21 +438,13 @@ public class Dashboard extends Application {
             } 
             catch (NumberFormatException ex) 
             {
-                Alert alert = new Alert(AlertType.ERROR);
-                alert.setTitle("Error");
-                alert.setHeaderText("Invalid Input");
-                alert.setContentText("Enter a valid limit.");
-                alert.showAndWait();
+                warning("Enter a valid limit.");
                 return;
             }
 
             if (!Double.isFinite(limit) || limit < 0) 
             {
-                Alert alert = new Alert(AlertType.ERROR);
-                alert.setTitle("Error");
-                alert.setHeaderText("Invalid Input");
-                alert.setContentText("Limit cannot be negative.");
-                alert.showAndWait();
+                warning("Limit cannot be negative.");
                 return;
             }
             Category category = new Category(categoryName);
@@ -513,6 +457,16 @@ public class Dashboard extends Application {
         categoryStage.setTitle("Add Category");
         categoryStage.setScene(new Scene(form, 300, 300));
         categoryStage.show();
+    }
+    
+    // Warning windows for errors
+    private void warning(String s)
+    {
+        Alert alert = new Alert(AlertType.ERROR);
+        alert.setTitle("Error");
+        alert.setHeaderText("Invalid Input");
+        alert.setContentText(s);
+        alert.showAndWait();
     }
 
     public static void main(String[] args) {
