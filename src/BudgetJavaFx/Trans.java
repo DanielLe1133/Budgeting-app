@@ -3,13 +3,13 @@ package BudgetJavaFx;
 public class Trans {
     private int day;
     private double amount;
-    private String description;
     private Category category;
     private boolean isIncome;
 
-    // Constructor without description
+    // Constructor
     public Trans(int day, double amount,
             Category category, boolean isIncome) {
+<<<<<<< Updated upstream
         this(day, amount, "", category, isIncome);
     }
 
@@ -17,6 +17,8 @@ public class Trans {
     public Trans(int day, double amount,
             String description,
             Category category, boolean isIncome) {
+=======
+>>>>>>> Stashed changes
 
         if (day < 1 || day > 31) {
             throw new IllegalArgumentException("Invalid day.");
@@ -24,7 +26,6 @@ public class Trans {
 
         this.day = day;
         setAmount(amount);
-        setDescription(description);
         setCategory(category);
         this.isIncome = isIncome;
     }
@@ -36,10 +37,6 @@ public class Trans {
 
     public double getAmount() {
         return amount;
-    }
-
-    public String getDescription() {
-        return description;
     }
 
     public Category getCategory() {
@@ -58,14 +55,6 @@ public class Trans {
         }
 
         this.amount = amount;
-    }
-
-    public void setDescription(String description) {
-        if (description == null) {
-            this.description = "";
-        } else {
-            this.description = description.trim();
-        }
     }
 
     public void setCategory(Category category) {
