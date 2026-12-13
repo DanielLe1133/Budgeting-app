@@ -9,7 +9,6 @@ public class Trans {
     // Constructor
     public Trans(int day, double amount,
             Category category, boolean isIncome) {
-<<<<<<< Updated upstream
         this(day, amount, "", category, isIncome);
     }
 
@@ -17,8 +16,6 @@ public class Trans {
     public Trans(int day, double amount,
             String description,
             Category category, boolean isIncome) {
-=======
->>>>>>> Stashed changes
 
         if (day < 1 || day > 31) {
             throw new IllegalArgumentException("Invalid day.");
